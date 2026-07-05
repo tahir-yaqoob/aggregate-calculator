@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pakistan University Aggregate Calculator | Free CGPA &amp; GPA Tool</title>
+<meta name="description" content="Free aggregate calculator for Pakistani university admissions (UET, NUST, FAST, COMSATS, GIKI, medical colleges) plus semester GPA and cumulative CGPA calculators. Editable weights for any university.">
+<meta property="og:title" content="Pakistan University Aggregate Calculator | Free CGPA &amp; GPA Tool">
+<meta property="og:description" content="Free aggregate calculator for Pakistani university admissions (UET, NUST, FAST, COMSATS, GIKI, medical colleges) plus semester GPA and cumulative CGPA calculators. Editable weights for any university.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="<!-- REPLACE WITH YOUR DEPLOYED URL -->">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='28' font-size='28' fill='%231F2A3C'%3E%CE%A3%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#F6F3EA;
+    --card:#FFFFFF;
+    --ink:#1F2A3C;
+    --ink-soft:#4B5668;
+    --line:#D9D2BE;
+    --stamp:#8B2E2E;
+    --accent:#1F4E42;
+    --accent-soft:#E4ECE8;
+    --warn:#8B5A1E;
+    --warn-soft:#F6ECDA;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Georgia","Times New Roman",serif;
+    padding:32px 16px 80px;
+  }
+  .wrap{max-width:780px;margin:0 auto;}
+  header{
+    text-align:center;
+    margin-bottom:24px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:18px;
+  }
+  .eyebrow{
+    font-family:"Courier New",monospace;
+    font-size:11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    font-weight:600;
+  }
+  h1{font-size:24px;margin:8px 0 4px;font-weight:600;}
+  .sub{font-family:"Courier New",monospace;font-size:12px;color:var(--ink-soft);font-weight:600;}
+  .tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap;}
+  .tab-btn{
+    flex:1;min-width:140px;padding:10px;
+    font-family:"Courier New",monospace;font-size:12px;letter-spacing:0.3px;
+    background:var(--card);border:1px solid var(--line);cursor:pointer;color:var(--ink-soft);
+  }
+  .tab-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .panel{display:none;}
+  .panel.active{display:block;}
+  .card{background:var(--card);border:1px solid var(--line);padding:20px;margin-bottom:16px;}
+  label{
+    display:block;font-family:"Courier New",monospace;font-size:11px;
+    text-transform:uppercase;letter-spacing:0.5px;color:var(--ink-soft);margin-bottom:4px;
+  }
+  select, input[type="number"], input[type="text"]{
+    font-family:"Courier New",monospace;font-size:16px;padding:9px;font-weight:600;
+    border:1px solid var(--line);background:#FEFEFC;color:#000;width:100%;
+  }
+  input[type="number"]::placeholder, input[type="text"]::placeholder{
+    font-weight:normal;color:var(--ink-soft);
+  }
+  .preset-row{margin-bottom:16px;}
+  .weights{
+    display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;
+    margin-bottom:16px;padding:12px;background:var(--accent-soft);border:1px solid var(--accent);
+  }
+  .weights label{color:var(--accent);}
+  .weights input{background:#FEFEFC;}
+  .weight-sum{
+    font-family:"Courier New",monospace;font-size:11px;color:var(--accent);
+    text-align:right;margin-top:-8px;margin-bottom:16px;
+  }
+  .weight-sum.bad{color:var(--stamp);}
+  .marks-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:8px;}
+  .marks-col{}
+  .marks-col .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .marks-col .pair input{margin-bottom:0;}
+  .marks-col .hint{font-family:"Courier New",monospace;font-size:10px;color:var(--ink-soft);margin-top:4px;}
+  .result{
+    display:flex;justify-content:space-between;align-items:center;
+    background:var(--accent-soft);border:1px solid var(--accent);padding:18px 20px;margin-top:4px;
+  }
+  .result .label{font-family:"Courier New",monospace;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);}
+  .result .value{font-size:32px;color:var(--accent);font-weight:bold;}
+  .disclaimer{
+    background:var(--warn-soft);border:1px solid var(--warn);color:var(--warn);
+    font-family:"Courier New",monospace;font-size:11px;line-height:1.6;padding:12px 14px;margin-top:16px;
+  }
+  .row{
+    display:grid;grid-template-columns:1fr 90px 110px 32px;gap:8px;align-items:center;
+    margin-bottom:8px;font-family:"Courier New",monospace;font-size:13px;
+  }
+  .row input, .row select{padding:8px;}
+  .row .del{background:none;border:none;color:var(--stamp);cursor:pointer;font-size:16px;font-family:serif;}
+  .head-row{
+    font-family:"Courier New",monospace;font-size:11px;text-transform:uppercase;letter-spacing:1px;
+    color:var(--ink-soft);display:grid;grid-template-columns:1fr 90px 110px 32px;gap:8px;margin-bottom:10px;
+  }
+  .add-btn{
+    font-family:"Courier New",monospace;font-size:12px;background:none;border:1px dashed var(--line);
+    padding:8px 14px;cursor:pointer;color:var(--ink-soft);margin-top:6px;
+  }
+  .add-btn:hover{border-color:var(--ink);color:var(--ink);}
+  .scale-note{font-family:"Courier New",monospace;font-size:11px;color:var(--ink-soft);margin-top:14px;line-height:1.6;}
+  .ad-slot{
+    margin:24px 0;min-height:90px;border:1px dashed var(--line);display:flex;
+    align-items:center;justify-content:center;font-family:"Courier New",monospace;font-size:11px;color:var(--ink-soft);
+  }
+  footer{text-align:center;margin-top:30px;font-family:"Courier New",monospace;font-size:11px;color:var(--ink-soft);}
+  footer a{color:var(--ink-soft);}
+  footer a:hover{color:var(--ink);}
+  .uni-btn{
+    display:block;width:100%;text-align:left;padding:9px 12px;margin-bottom:4px;
+    font-family:"Courier New",monospace;font-size:12px;letter-spacing:0.3px;
+    background:var(--card);border:1px solid var(--line);cursor:pointer;color:var(--ink-soft);
+  }
+  .uni-btn:hover{border-color:var(--ink);color:var(--ink);}
+  .uni-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .uni-btn-custom{border-width:2px;margin:4px 0 0;}
+  .uni-btn .hint{display:block;margin-top:2px;}
+  #uni-search{font-size:14px;padding:12px;border-color:var(--line);margin-bottom:12px;}
+  #uni-search:focus{border-color:var(--ink);outline:none;}
+  #uni-search::placeholder{color:var(--ink-soft);}
+  .uni-cat-heading{
+    font-family:"Courier New",monospace;font-size:13px;text-transform:uppercase;
+    letter-spacing:1px;color:var(--ink-soft);margin:0;padding:12px 10px;
+    border:1px solid var(--line);cursor:pointer;user-select:none;font-weight:600;
+  }
+  .uni-cat-heading:hover{color:var(--ink);background:var(--accent-soft);}
+  .chevron{display:inline-block;width:14px;font-size:12px;margin-right:4px;}
+  .uni-cat-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media (max-width:500px){.uni-cat-cols{grid-template-columns:1fr;}}
+  .uni-cat-body.collapsed{display:none;}
+  .uni-cat-body.expanded{display:block;}
+  .back-link{
+    font-family:"Courier New",monospace;font-size:14px;font-weight:600;color:var(--ink-soft);
+    cursor:pointer;margin-bottom:10px;display:inline-block;
+    background:var(--card);border:1px solid var(--line);padding:8px 14px;
+  }
+  .back-link:hover{background:var(--accent-soft);border-color:var(--ink);color:var(--ink);}
+  .formula-display{
+    font-family:"Courier New",monospace;font-size:13px;color:var(--accent);
+    padding:10px 14px;background:var(--accent-soft);border:1px solid var(--accent);
+    margin-bottom:16px;line-height:1.5;
+  }
+  .callout{
+    background:var(--warn-soft);border:1px solid var(--warn);color:var(--ink);
+    font-family:"Courier New",monospace;font-size:14px;line-height:1.6;padding:14px 16px;margin-bottom:16px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Admission &amp; academic ledger</div>
+    <h1>Pakistan university aggregate calculator</h1>
+    <div class="sub">Editable weights &middot; works for any university, not just the presets</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="aggregate">Admission aggregate</button>
+    <button class="tab-btn" data-tab="semester">Semester GPA</button>
+    <button class="tab-btn" data-tab="cumulative">Cumulative CGPA</button>
+  </div>
+
+  <!-- AGGREGATE CALCULATOR -->
+  <div class="panel active" id="panel-aggregate">
+    <!-- PICKER SECTION -->
+    <div id="picker-section">
+      <div class="card">
+        <div class="preset-row">
+          <label>University / test preset</label>
+          <input type="text" id="uni-search" placeholder="Search university or test...">
+          <div id="uni-categories">
+            <div class="uni-cat-cols">
+              <div class="uni-cat-col">
+                <div class="uni-cat-heading" data-category="engineering"><span class="chevron">&#x25B8;</span> Engineering &amp; computing</div>
+                <div id="uni-cat-engineering" class="uni-cat-body collapsed"></div>
+              </div>
+              <div class="uni-cat-col">
+                <div class="uni-cat-heading" data-category="medical"><span class="chevron">&#x25B8;</span> Medical</div>
+                <div id="uni-cat-medical" class="uni-cat-body collapsed"></div>
+              </div>
+            </div>
+            <button class="uni-btn uni-btn-custom" data-name="custom">Custom (type your own weights)</button>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Can't find your university?</strong> Select <strong>Custom</strong> above, then look up its published Matric / Intermediate / Test weightage from its own official prospectus or admission portal, and type those percentages into the three boxes below. The calculation works the same way regardless of which university it's for.
+        </div>
+      </div>
+    </div>
+
+    <!-- CALCULATOR SECTION -->
+    <div id="calculator-section" style="display:none">
+      <div class="card">
+        <div class="back-link" id="back-link">&#x2039; change university</div>
+        <div class="formula-display" id="formula-display">Enter your own weights below</div>
+
+        <div class="weights">
+          <div>
+            <label>Matric weight (%)</label>
+            <input type="number" id="w-matric" min="0" max="100" step="0.1" value="10">
+          </div>
+          <div>
+            <label>Intermediate/FSc weight (%)</label>
+            <input type="number" id="w-inter" min="0" max="100" step="0.1" value="15">
+          </div>
+          <div>
+            <label>Entry test weight (%)</label>
+            <input type="number" id="w-test" min="0" max="100" step="0.1" value="75">
+          </div>
+        </div>
+        <div class="weight-sum" id="weight-sum">weights total: 100%</div>
+
+        <div class="marks-grid">
+          <div class="marks-col">
+            <label>Matric marks</label>
+            <div class="pair">
+              <input type="number" id="matric-obtained" placeholder="obtained" min="0">
+              <input type="number" id="matric-total" placeholder="total" min="0" value="1100">
+            </div>
+          </div>
+          <div class="marks-col">
+            <label>Intermediate/FSc marks</label>
+            <div class="pair">
+              <input type="number" id="inter-obtained" placeholder="obtained" min="0">
+              <input type="number" id="inter-total" placeholder="total" min="0" value="1100">
+            </div>
+            <div class="hint">use Part-1 total if Part-2 result isn't out yet</div>
+          </div>
+          <div class="marks-col">
+            <label>Entry test marks</label>
+            <div class="pair">
+              <input type="number" id="test-obtained" placeholder="obtained" min="0">
+              <input type="number" id="test-total" placeholder="total" min="0" value="200">
+            </div>
+            <div class="hint">NET=200, ECAT=400, FAST/NAT=100</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="result">
+        <span class="label">Aggregate</span>
+        <span class="value" id="agg-out">0.00%</span>
+      </div>
+
+      <div class="disclaimer">
+        Weights shown are compiled from public admission pages and may not match this year's official prospectus exactly — UET in particular has had multiple reported versions across recent years. Always confirm the exact weightage with your target university's official admission portal before making a decision, and adjust the weight fields above if it differs. For any university not listed, select "Custom" and enter its published weightage yourself.
+      </div>
+    </div>
+  </div>
+
+  <!-- SEMESTER GPA -->
+  <div class="panel" id="panel-semester">
+    <div class="card">
+      <div class="head-row"><span>Course</span><span>Credit hrs</span><span>Grade</span><span></span></div>
+      <div id="course-rows"></div>
+      <button class="add-btn" id="add-course">+ add course</button>
+    </div>
+    <div class="result">
+      <span class="label">Semester GPA</span>
+      <span class="value" id="gpa-out">0.00</span>
+    </div>
+    <div class="scale-note">
+      A = 4.00 (85-100) &middot; A- = 3.70 (80-84) &middot; B+ = 3.30 (75-79) &middot; B = 3.00 (71-74) &middot; B- = 2.70 (68-70) &middot; C+ = 2.30 (64-67) &middot; C = 2.00 (61-63) &middot; C- = 1.70 (58-60) &middot; D+ = 1.30 (54-57) &middot; D = 1.00 (50-53) &middot; F = 0.00 (below 50)
+    </div>
+  </div>
+
+  <!-- CUMULATIVE CGPA -->
+  <div class="panel" id="panel-cumulative">
+    <div class="card">
+      <div class="head-row"><span>Semester</span><span>Credit hrs</span><span>GPA</span><span></span></div>
+      <div id="sem-rows"></div>
+      <button class="add-btn" id="add-sem">+ add semester</button>
+    </div>
+    <div class="result">
+      <span class="label">Cumulative GPA</span>
+      <span class="value" id="cgpa-out">0.00</span>
+    </div>
+  </div>
+
+  <div class="ad-slot">ad space — paste your Adsterra / AdSense code here</div>
+  <footer>
+    Free tool &middot; no signup &middot; formulas are estimates, always confirm with the official prospectus<br>
+    <a href="how-cgpa-is-calculated.html">How CGPA is calculated in Pakistan</a> &middot;
+    <a href="gpa-vs-cgpa-difference.html">GPA vs CGPA explained</a>
+  </footer>
+</div>
+
+<script>
+document.querySelectorAll(".tab-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("panel-"+btn.dataset.tab).classList.add("active");
+  });
+});
+
+const UNIVERSITIES = [
+  { name: "NUST (NET based)", category: "engineering", matric: 10, inter: 15, test: 75, verified: true },
+  { name: "FAST-NUCES", category: "engineering", matric: 10, inter: 40, test: 50, verified: true },
+  { name: "COMSATS", category: "engineering", matric: 10, inter: 40, test: 50, verified: true },
+  { name: "GIKI", category: "engineering", matric: 15, inter: 0, test: 85, verified: true },
+  { name: "UET Lahore", category: "engineering", matric: 17, inter: 50, test: 33, verified: false, note: "UET's formula has changed across recent years \u2014 verify at admission.uet.edu.pk before relying on this" },
+  { name: "UET Taxila", category: "engineering", matric: 17, inter: 50, test: 33, verified: true },
+  { name: "MDCAT / PMDC (Punjab & most provinces)", category: "medical", matric: 10, inter: 40, test: 50, verified: true },
+  { name: "KMU (Peshawar, BS programs)", category: "medical", matric: 10, inter: 50, test: 40, verified: true },
+  { name: "NUMS (MBBS/BDS)", category: "medical", matric: 10, inter: 40, test: 50, verified: true }
+];
+
+const wMatric = document.getElementById("w-matric");
+const wInter = document.getElementById("w-inter");
+const wTest = document.getElementById("w-test");
+let selectedUniversity = "custom";
+
+function accordionToggle(heading){
+  const body = heading.nextElementSibling;
+  const chevron = heading.querySelector(".chevron");
+  const isCollapsed = body.classList.contains("collapsed");
+  if(isCollapsed){
+    body.classList.remove("collapsed");
+    body.classList.add("expanded");
+    chevron.textContent = "\u25BE";
+  } else {
+    body.classList.remove("expanded");
+    body.classList.add("collapsed");
+    chevron.textContent = "\u25B8";
+  }
+}
+
+function openAccordion(heading){
+  const body = heading.nextElementSibling;
+  const chevron = heading.querySelector(".chevron");
+  body.classList.remove("collapsed");
+  body.classList.add("expanded");
+  chevron.textContent = "\u25BE";
+}
+
+function closeAccordion(heading){
+  const body = heading.nextElementSibling;
+  const chevron = heading.querySelector(".chevron");
+  body.classList.remove("expanded");
+  body.classList.add("collapsed");
+  chevron.textContent = "\u25B8";
+}
+
+function renderUniversities(filter){
+  filter = (filter||"").toLowerCase();
+  const catEng = document.getElementById("uni-cat-engineering");
+  const catMed = document.getElementById("uni-cat-medical");
+  const engHeading = document.querySelector('.uni-cat-heading[data-category="engineering"]');
+  const medHeading = document.querySelector('.uni-cat-heading[data-category="medical"]');
+  const engItems = UNIVERSITIES.filter(function(u){ return u.category === "engineering"; });
+  const medItems = UNIVERSITIES.filter(function(u){ return u.category === "medical"; });
+  const isSearching = filter.length > 0;
+
+  function renderCategory(container, heading, items){
+    let html = "", visibleCount = 0;
+    items.forEach(function(u){
+      const match = !filter || u.name.toLowerCase().includes(filter);
+      if(match){
+        visibleCount++;
+        const safe = u.name.replace(/&/g,"&amp;").replace(/"/g,"&quot;");
+        const isActive = selectedUniversity === u.name ? " active" : "";
+        const noteHtml = !u.verified && u.note ? '<span class="hint">' + u.note.replace(/&/g,"&amp;").replace(/"/g,"&quot;") + '</span>' : "";
+        html += '<button class="uni-btn' + isActive + '" data-name="' + safe + '">' + safe + noteHtml + '</button>';
+      }
+    });
+    container.innerHTML = html;
+    heading.style.display = visibleCount === 0 ? "none" : "";
+  }
+
+  renderCategory(catEng, engHeading, engItems);
+  renderCategory(catMed, medHeading, medItems);
+  document.querySelector(".uni-btn-custom").classList.toggle("active", selectedUniversity === "custom");
+
+  if(isSearching){
+    openAccordion(document.querySelector('.uni-cat-heading[data-category="engineering"]'));
+    openAccordion(document.querySelector('.uni-cat-heading[data-category="medical"]'));
+  } else {
+    closeAccordion(document.querySelector('.uni-cat-heading[data-category="engineering"]'));
+    closeAccordion(document.querySelector('.uni-cat-heading[data-category="medical"]'));
+  }
+}
+
+function showCalculator(name){
+  document.getElementById("picker-section").style.display = "none";
+  document.getElementById("calculator-section").style.display = "";
+  const formulaEl = document.getElementById("formula-display");
+  if(name === "custom"){
+    formulaEl.textContent = "Enter your own weights below";
+  } else {
+    const u = UNIVERSITIES.find(function(u){ return u.name === name; });
+    if(u){
+      formulaEl.textContent = u.matric + "% Matric + " + u.inter + "% FSc + " + u.test + "% Entry Test";
+    }
+  }
+}
+
+function showPicker(){
+  document.getElementById("calculator-section").style.display = "none";
+  document.getElementById("picker-section").style.display = "";
+  closeAccordion(document.querySelector('.uni-cat-heading[data-category="engineering"]'));
+  closeAccordion(document.querySelector('.uni-cat-heading[data-category="medical"]'));
+  document.getElementById("uni-search").value = "";
+  selectedUniversity = "custom";
+  renderUniversities("");
+}
+
+function selectUniversity(name){
+  selectedUniversity = name;
+  document.querySelectorAll(".uni-btn").forEach(function(b){ b.classList.remove("active"); });
+  if(name === "custom"){
+    document.querySelector(".uni-btn-custom").classList.add("active");
+  } else {
+    const btn = document.querySelector('.uni-btn[data-name="' + name.replace(/"/g,"&quot;") + '"]');
+    if(btn) btn.classList.add("active");
+    const u = UNIVERSITIES.find(function(u){ return u.name === name; });
+    if(u){
+      wMatric.value = u.matric; wInter.value = u.inter; wTest.value = u.test;
+    }
+  }
+  showCalculator(name);
+  calcAggregate();
+}
+
+document.querySelectorAll(".uni-cat-heading").forEach(function(h){
+  h.addEventListener("click", function(e){
+    if(document.getElementById("uni-search").value.length > 0) return;
+    accordionToggle(this);
+  });
+});
+
+document.getElementById("uni-search").addEventListener("input", function(){
+  renderUniversities(this.value);
+});
+
+document.getElementById("uni-categories").addEventListener("click", function(e){
+  const btn = e.target.closest(".uni-btn");
+  if(!btn) return;
+  selectUniversity(btn.dataset.name);
+});
+
+document.getElementById("back-link").addEventListener("click", function(){
+  showPicker();
+});
+
+renderUniversities("");
+
+function calcAggregate(){
+  const mObt = parseFloat(document.getElementById("matric-obtained").value) || 0;
+  const mTot = parseFloat(document.getElementById("matric-total").value) || 1;
+  const iObt = parseFloat(document.getElementById("inter-obtained").value) || 0;
+  const iTot = parseFloat(document.getElementById("inter-total").value) || 1;
+  const tObt = parseFloat(document.getElementById("test-obtained").value) || 0;
+  const tTot = parseFloat(document.getElementById("test-total").value) || 1;
+
+  const wm = parseFloat(wMatric.value) || 0;
+  const wi = parseFloat(wInter.value) || 0;
+  const wt = parseFloat(wTest.value) || 0;
+
+  const sum = wm + wi + wt;
+  const sumEl = document.getElementById("weight-sum");
+  sumEl.textContent = "weights total: " + sum.toFixed(1) + "%";
+  sumEl.classList.toggle("bad", Math.abs(sum - 100) > 0.05);
+
+  const mPct = (mObt/mTot)*100;
+  const iPct = (iObt/iTot)*100;
+  const tPct = (tObt/tTot)*100;
+
+  const aggregate = (mPct*wm/100) + (iPct*wi/100) + (tPct*wt/100);
+  document.getElementById("agg-out").textContent = aggregate.toFixed(2) + "%";
+}
+
+["matric-obtained","matric-total","inter-obtained","inter-total","test-obtained","test-total","w-matric","w-inter","w-test"]
+  .forEach(id=>document.getElementById(id).addEventListener("input", calcAggregate));
+calcAggregate();
+
+const GRADES = {"A":4.0,"A-":3.7,"B+":3.3,"B":3.0,"B-":2.7,"C+":2.3,"C":2.0,"C-":1.7,"D+":1.3,"D":1.0,"F":0.0};
+function gradeOptions(selected){
+  return Object.keys(GRADES).map(g=>`<option value="${g}" ${g===selected?"selected":""}>${g}</option>`).join("");
+}
+const courseRows = document.getElementById("course-rows");
+let courseCount = 0;
+function addCourseRow(){
+  courseCount++;
+  const row = document.createElement("div");
+  row.className = "row";
+  row.innerHTML = `
+    <input type="text" placeholder="course name">
+    <input type="number" min="0" max="6" step="1" placeholder="cr. hrs">
+    <select>${gradeOptions("A")}</select>
+    <button class="del">&times;</button>
+  `;
+  row.querySelectorAll("input, select").forEach(el=>el.addEventListener("input", calcGPA));
+  row.querySelector(".del").addEventListener("click", ()=>{ row.remove(); calcGPA(); });
+  courseRows.appendChild(row);
+}
+function calcGPA(){
+  let totalPoints=0, totalCredits=0;
+  courseRows.querySelectorAll(".row").forEach(row=>{
+    const credit = parseFloat(row.querySelector('input[type="number"]').value) || 0;
+    const grade = row.querySelector("select").value;
+    totalPoints += credit * GRADES[grade];
+    totalCredits += credit;
+  });
+  document.getElementById("gpa-out").textContent = (totalCredits>0 ? totalPoints/totalCredits : 0).toFixed(2);
+}
+document.getElementById("add-course").addEventListener("click", ()=>{ addCourseRow(); calcGPA(); });
+addCourseRow(); addCourseRow(); addCourseRow();
+calcGPA();
+
+const semRows = document.getElementById("sem-rows");
+let semCount = 0;
+function renumberSemRows(){
+  const rows = semRows.querySelectorAll(".row");
+  rows.forEach(function(row, i){
+    const input = row.querySelector('input[type="text"]');
+    if(input && input.value === "" && /^semester \d+$/.test(input.placeholder)){
+      input.placeholder = "semester " + (i + 1);
+    }
+  });
+}
+
+function addSemRow(){
+  semCount++;
+  const row = document.createElement("div");
+  row.className = "row";
+  row.innerHTML = `
+    <input type="text" placeholder="semester ${semCount}">
+    <input type="number" min="0" max="30" step="1" placeholder="cr. hrs">
+    <input type="number" min="0" max="4" step="0.01" placeholder="gpa">
+    <button class="del">&times;</button>
+  `;
+  row.querySelectorAll("input").forEach(el=>el.addEventListener("input", calcCGPA));
+  row.querySelector(".del").addEventListener("click", ()=>{ row.remove(); calcCGPA(); renumberSemRows(); });
+  semRows.appendChild(row);
+}
+function calcCGPA(){
+  let totalPoints=0, totalCredits=0;
+  semRows.querySelectorAll(".row").forEach(row=>{
+    const inputs = row.querySelectorAll('input[type="number"]');
+    const credit = parseFloat(inputs[0].value) || 0;
+    const gpa = parseFloat(inputs[1].value) || 0;
+    totalPoints += credit*gpa;
+    totalCredits += credit;
+  });
+  document.getElementById("cgpa-out").textContent = (totalCredits>0 ? totalPoints/totalCredits : 0).toFixed(2);
+}
+document.getElementById("add-sem").addEventListener("click", ()=>{ addSemRow(); calcCGPA(); });
+addSemRow(); addSemRow();
+calcCGPA();
+</script>
+</body>
+</html>
